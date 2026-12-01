@@ -4,6 +4,12 @@ An IoT-based street lighting prototype that automatically switches three LEDs on
 
 **[Open the live dashboard](https://salmahossam1.github.io/Smart-Street-Lighting-System/)**
 
+## 🎥 Project Demo
+
+A short demonstration of the physical ESP32 prototype, automatic lighting control, ThingSpeak integration, and near real-time dashboard monitoring.
+
+https://github.com/user-attachments/assets/7f86ca7c-a3ef-448c-b3c5-2f1902acc018
+
 ![Dashboard showing object detection](images/dashboard-detected.png)
 
 ## System architecture
