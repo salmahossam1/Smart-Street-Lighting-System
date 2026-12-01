@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Street Lighting System</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="brand"><i data-lucide="lightbulb"></i><div><strong>Street Lighting</strong><span>Smart IoT system</span></div></div>
+    <nav>
+        <a href="#overview" class="active"><i data-lucide="layout-dashboard"></i>Overview</a>
+        <a href="#analysis"><i data-lucide="chart-no-axes-combined"></i>Analysis</a>
+        <a href="#history"><i data-lucide="database"></i>Data</a>
+        <a href="#how"><i data-lucide="cpu"></i>System</a>
+    </nav>
+    <div class="side-foot">ESP32 · IR sensor · ThingSpeak</div>
+</aside>
+
+<main class="main">
+<header class="header" id="overview">
+    <div>
+        <div class="eyebrow">SMART CITY / LIGHTING NETWORK</div><h1>Smart Street Lighting System</h1>
+        <p>Motion-based lighting · Energy monitoring</p>
+    </div>
+    <div class="header-actions"><button class="theme-toggle" id="refreshNow"><i data-lucide="refresh-cw"></i>Refresh</button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Switch light or dark theme"><i data-lucide="sun-moon"></i>Theme</button>
+        <div class="connection-status" id="connectionStatus" role="status"><span class="status-dot"></span><span id="connectionText">Connecting...</span></div>
+    </div>
+</header>
+
+<div class="telemetry-bar"><span><i data-lucide="radio"></i> Channel 3601169 <span class="separator">/</span> Automatic polling · 5 s</span><span>Last reading: <strong id="lastUpdated">—</strong></span></div><div id="dataNotice" role="status" class="data-notice">Connecting to ThingSpeak…</div>
+<section class="kpis" aria-label="Latest recorded metrics">
+    <article class="card kpi"><i data-lucide="radar"></i><p>Object detection</p><h2 id="motionStatus">--</h2><small>IR obstacle sensor</small></article>
+    <article class="card kpi"><i data-lucide="lightbulb"></i><p>Lighting</p><h2 id="lightStatus">--</h2><small>Switched by the ESP32</small></article>
+    <article class="card kpi"><i data-lucide="leaf"></i><p>Estimated energy saved</p><h2 id="energySaving">--%</h2><small>Versus lights always on</small></article>
+    <article class="card kpi"><i data-lucide="timer"></i><p>Light ON time</p><h2 id="operatingTime">-- min</h2><small>Since the last ESP32 restart</small></article>
+</section>
+
+<section class="live">
+    <article class="card scene-card">
+        <div class="card-head"><div><h2>Live street view</h2><p>Last reported lighting state</p></div><span class="chip">Automatic mode</span></div>
+        <div class="scene">
+            <div class="skyline"></div><div class="scene-label"><span>ZONE 01</span><strong>Adaptive street corridor</strong><small>Illustrative view · 3 synchronized lights</small></div>
+            <div class="lamps">
+                <div class="lamp" id="lamp1"><div class="lamp-head"></div><div class="light-beam"></div><div class="lamp-pole"></div><span>SL–01</span></div>
+                <div class="lamp" id="lamp2"><div class="lamp-head"></div><div class="light-beam"></div><div class="lamp-pole"></div><span>SL–02</span></div>
+                <div class="lamp" id="lamp3"><div class="lamp-head"></div><div class="light-beam"></div><div class="lamp-pole"></div><span>SL–03</span></div>
+            </div>
+            <div class="road"></div>
+        </div>
+    </article>
+
+    <div class="live-side">
+        <article class="card">
+            <div class="card-head"><div><h2>Shutdown timer</h2><p>Estimated from the last reading</p></div></div>
+            <div class="timer-box" id="timerBox" data-state="idle">
+                <div class="timer-ring" id="timerRing"><div class="timer-ring-inner"><strong id="timerValue">--</strong><span id="timerUnit"></span></div></div>
+                <div class="timer-info">
+                    <h3 id="timerLabel">Waiting for data</h3>
+                    <p id="timerHint">The countdown appears when the lights are on.</p>
+                    <div class="timer-meta">Observed lit span <b id="litFor">--</b> · <b id="activeLights">-- / 3</b> on</div>
+                </div>
+            </div>
+        </article>
+        <article class="card">
+            <div class="card-head"><div><h2>Energy saved</h2><p>Estimate from light ON time</p></div></div>
+            <div class="gauge-row">
+                <div class="gauge" id="energyGauge"><div class="gauge-inner"><h2 id="gaugeValue">--%</h2></div></div>
+                <p class="fine">Not measured power. Based on how long the lights stay on compared with always-on lighting. Shutdown delay: 10 s.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="analysis" id="analysis">
+    <div class="section-head"><div class="eyebrow">02 / PERFORMANCE</div><h2>Energy & activity analytics</h2><p id="insightText">Waiting for readings from ThingSpeak...</p></div>
+    <div class="tiles">
+        <div class="card"><p>Object detections</p><h3 id="aEvents">--</h3><small>Observed detection runs</small></div>
+        <div class="card"><p>Lighting sessions</p><h3 id="aSessions">--</h3><small>Observed lighting runs</small></div>
+        <div class="card"><p>Lights-on share</p><h3 id="aDuty">--</h3><small>Of all readings in this window</small></div>
+        <div class="card"><p>Shutdown-delay share</p><h3 id="aTail">--</h3><small>Lit readings with no object present</small></div>
+        <div class="card"><p>Longest lit stretch</p><h3 id="aLongest">--</h3><small>Observed span, not continuous proof</small></div>
+        <div class="card"><p>Busiest hour</p><h3 id="aPeak">--</h3><small>Most positive samples, local time</small></div>
+    </div>
+    <div class="charts">
+        <article class="card"><div class="card-head"><div><h2>Energy saving trend</h2><p>Last 100 cloud readings</p></div></div><div class="chart-container"><canvas id="energyChart"></canvas></div></article>
+        <article class="card"><div class="card-head"><div><h2>Detections by hour</h2><p>Positive detection samples by local hour</p></div></div><div class="chart-container"><canvas id="hourChart"></canvas></div></article>
+        <article class="card wide"><div class="card-head"><div><h2>Detection and lighting</h2><p>1 = object detected or lights on, 0 = none or off</p></div></div><div class="chart-container"><canvas id="activityChart"></canvas></div></article>
+    </div>
+</section>
+
+<section class="card" id="history">
+    <div class="card-head">
+        <div><h2>Recent readings</h2><p>Latest 20 records from ThingSpeak</p></div>
+        <button id="downloadCSV" class="download-button"><i data-lucide="download"></i>Export CSV</button>
+    </div>
+    <div class="table-container"><table>
+        <thead><tr><th>Time</th><th>Object</th><th>Lights</th><th>Energy saved</th><th>Light ON time</th></tr></thead>
+        <tbody id="historyTable"><tr><td colspan="5">Waiting for cloud readings…</td></tr></tbody>
+    </table></div>
+</section>
+
+<section class="card" id="how">
+    <div class="card-head"><div><h2>How the system works</h2><p>From the road to this screen</p></div></div>
+    <ol class="how-steps">
+        <li><b>1</b><h3>Detect</h3><p>The IR sensor spots a person or object nearby.</p></li>
+        <li><b>2</b><h3>Light</h3><p>Three LEDs switch on together and stay on 10 seconds after the object leaves.</p></li>
+        <li><b>3</b><h3>Upload</h3><p>About every 16 seconds the ESP32 sends its readings to ThingSpeak.</p></li>
+        <li><b>4</b><h3>Analyse</h3><p>This page reads the channel every 5 seconds and works out the statistics.</p></li>
+    </ol>
+    <p class="note"><i data-lucide="info"></i>Lighting works without internet. Data is near real-time: events shorter than the 16-second upload interval can be missed, so counts rely on recorded readings and the countdown is an estimate.</p>
+</section>
+
+<footer class="footer"><p>Smart Street Lighting System © 2026</p><p>Read-only monitoring · ThingSpeak cloud</p></footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
